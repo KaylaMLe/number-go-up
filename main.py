@@ -2,6 +2,7 @@ import random
 import pygame
 from pygame.locals import *
 import sys
+import time
 
 from pygame.mixer_music import play
 
@@ -17,6 +18,8 @@ BLUE = (0, 0, 255)
 
 SCREEN_WIDTH = 400
 SCREEN_HEIGHT = 600
+
+INC_SPEED = pygame.USEREVENT + 1
 
 display_surf = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 display_surf.fill(WHITE)
@@ -66,18 +69,41 @@ class Player(pygame.sprite.Sprite):
 player = Player()
 enemy = Enemy()
 
+enemies = pygame.sprite.Group()
+enemies.add(enemy)
+
+all_sprites = pygame.sprite.Group()
+all_sprites.add(player)
+all_sprites.add(enemy)
+
+pygame.time.set_timer(INC_SPEED, 1000)
+speed = 5
+
+#game loop
 while True:
     for event in pygame.event.get():
-        if event.type == QUIT:
+        if event.type == INC_SPEED:
+            speed += 2
+        elif event.type == QUIT:
             pygame.quit()
-            sys.exit()
+            time.exit()
 
-    player.update()
-    enemy.move()
+        display_surf.fill(WHITE)
 
-    display_surf.fill(WHITE)
-    player.draw(display_surf)
-    enemy.draw(display_surf)
+        for entity in all_sprites:
+            display_surf.blit(entity.image, entity.rect)
+            entity.move()
 
-    pygame.display.update()
-    frame_clock.tick(FPS)
+        if pygame.sprite.spritecollideany(player, enemies):
+            display_surf.fill(RED)
+            pygame.display.update()
+
+            for entity in all_sprites:
+                entity.kill()
+
+            time.sleep(2)
+            pygame.quit()
+            time.exit()
+
+        pygame.display.update()
+        frame_clock.tick(FPS)
